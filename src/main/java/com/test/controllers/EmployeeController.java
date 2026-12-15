@@ -6,9 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,7 +31,6 @@ import com.test.service.EmployeeService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 
 @RestController
 @RequestMapping("/employee")
@@ -127,5 +126,15 @@ public class EmployeeController {
 	public ResponseEntity<String> testLazyLoading(@PathVariable int id) {
 		employeeService.testLazyLoading(id);
 		return ResponseEntity.ok("LAZY loading tested successfully");
+	}
+	
+	@Scheduled(fixedRate = 5000, scheduler = "myScheduler")
+	public void task1() {
+		System.out.println("Task 1 executing");
+	}
+
+	@Scheduled(fixedRate = 3000, scheduler = "myScheduler")
+	public void task2() {
+		System.out.println("Task 2 executing");
 	}
 }
