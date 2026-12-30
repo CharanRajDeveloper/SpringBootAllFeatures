@@ -17,7 +17,7 @@ public class AuthController {
 	private AuthService authService;
 
 	@PostMapping("/register")
-	public ResponseEntity<String> register(@RequestBody RegisterRequest request) 
+	public ResponseEntity<String> register(@RequestBody RegisterRequest request) {
 		String response = authService.register(request);
 		if (response.equals("Username already exists")) {
 			return ResponseEntity.badRequest().body(response);
