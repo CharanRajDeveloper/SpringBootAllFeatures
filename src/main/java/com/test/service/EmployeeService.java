@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.test.config.AppConfig;
+import com.test.context.RequestContext;
 import com.test.entity.Department;
 import com.test.entity.Employee;
 import com.test.exception.IllegalArgumentExceptionforFile;
@@ -32,11 +33,14 @@ import com.test.notificationService.NotificationService;
 import com.test.repository.EmployeeRepository;
 import com.test.response.EmployeeResponse;
 
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.util.unit.DataSize;
 
 @Service
 @CacheConfig(cacheNames = "employees")
+@Slf4j
 public class EmployeeService {
 
 	private final EmployeeRepository employeeRepository;
@@ -69,6 +73,7 @@ public class EmployeeService {
 	@Cacheable(key = "#id")
 	public Employee getEmployeeById(int id) {
 		System.out.println("fetching from database");
+		System.out.println("Controller Request ID: " + RequestContext.getRequestId());
 		return employeeRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Employee not present with ID:" + id));
 	}
@@ -90,13 +95,12 @@ public class EmployeeService {
 
 	@Caching(evict = { @CacheEvict(value = "employees", key = "#id"),
 			@CacheEvict(value = "allEmployees", allEntries = true) })
-	public String deleteEmployeeById(int id) {
-		Employee emp = employeeRepository.findById(id).orElseThrow(() -> new RuntimeException("not present"));
-		if (emp != null) {
-			// employeeRepository.deleteById(id);
-			employeeRepository.delete(emp);
-		}
-		return "Employee deleted successfully";
+	@Transactional
+	public void deleteEmployeeById(int id) {
+		Employee employee = employeeRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Employee not present with ID:" + id));
+		employeeRepository.delete(employee);
+		log.info("Deleted employee with ID: {}", id);
 	}
 
 	public Employee patchEmployeeByID(int id, Employee employee) {

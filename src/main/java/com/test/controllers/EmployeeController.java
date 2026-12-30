@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.test.config.AppConfig;
+import com.test.context.RequestContext;
 import com.test.entity.Employee;
 import com.test.response.EmployeeResponse;
 import com.test.service.EmployeeService;
@@ -31,10 +32,12 @@ import com.test.service.EmployeeService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/employee")
 @AllArgsConstructor
+@Slf4j
 public class EmployeeController {
 
 	private final EmployeeService employeeService;
@@ -55,6 +58,7 @@ public class EmployeeController {
 	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@GetMapping("/{id}")
 	public ResponseEntity<Employee>  getEmployee(@PathVariable("id") int employeeId) {
+		 log.info("Request ID: {}",RequestContext.getRequestId());
 		 Employee employeeById = employeeService.getEmployeeById(employeeId);
 		return ResponseEntity.ok(employeeById);
 	}
@@ -72,9 +76,11 @@ public class EmployeeController {
 	}
 
 	@DeleteMapping("/delete/{id}")
-	public ResponseEntity<String> updateEmployeeByID(@PathVariable int id) {
-		String deleteEmployeeById = employeeService.deleteEmployeeById(id);
-		return ResponseEntity.ok(deleteEmployeeById);
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<Void> deleteEmployee(@PathVariable int id) {
+		log.info("Deleting employee with ID: {}", id);
+		employeeService.deleteEmployeeById(id);
+		return ResponseEntity.noContent().build();
 	}
 
 	@PatchMapping("/patch/update")
@@ -128,7 +134,7 @@ public class EmployeeController {
 		return ResponseEntity.ok("LAZY loading tested successfully");
 	}
 	
-	@Scheduled(fixedRate = 5000, scheduler = "myScheduler")
+	/*@Scheduled(fixedRate = 5000, scheduler = "myScheduler")
 	public void task1() {
 		System.out.println("Task 1 executing");
 	}
@@ -136,5 +142,6 @@ public class EmployeeController {
 	@Scheduled(fixedRate = 3000, scheduler = "myScheduler")
 	public void task2() {
 		System.out.println("Task 2 executing");
-	}
+	}*/
 }
+

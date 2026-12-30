@@ -28,4 +28,15 @@ public class GlobalExceptionHandler {
 				HttpStatus.BAD_REQUEST.getReasonPhrase(), request.getRequestURI());
 		return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
 	}
+
+	@ExceptionHandler(NullPointerException.class)
+	public ResponseEntity<ErrorResponse> handleNullPointerException(NullPointerException ex,
+			HttpServletRequest request) {
+		String message = ex.getMessage() != null
+				? ex.getMessage()
+				: "A required value is missing";
+		ErrorResponse error = new ErrorResponse(LocalDateTime.now(), message, HttpStatus.INTERNAL_SERVER_ERROR.value(),
+				HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(), request.getRequestURI());
+		return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+	}
 }
