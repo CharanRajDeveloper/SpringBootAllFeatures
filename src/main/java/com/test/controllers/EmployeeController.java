@@ -99,6 +99,7 @@ public class EmployeeController {
 	public ResponseEntity<Page<EmployeeResponse>> getAllEmployees(@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "5") int size, @RequestParam(defaultValue = "id") String sortBy,
 			@RequestParam(defaultValue = "desc") String direction) {
+		System.out.println("Current Thread:" + Thread.currentThread());
 		Page<EmployeeResponse> allEmployess = employeeService.getAllEmployess(page,size,sortBy,direction);
 		return ResponseEntity.ok(allEmployess);
 	}
